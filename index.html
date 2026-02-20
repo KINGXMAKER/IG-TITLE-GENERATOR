@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <title>BBO Viral Title Generator</title>
+    <meta name="description"
+        content="Upload your video and let our AI engine craft 20 high-converting titles designed to explode on social media." />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hotpink: '#FF1493',
+                        bbodark: '#09090b',
+                    },
+                    keyframes: {
+                        'fade-in': { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        'slide-up': { '0%': { opacity: '0', transform: 'translateY(30px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        'pulse-glow': { '0%, 100%': { boxShadow: '0 0 20px rgba(255,20,147,0.3)' }, '50%': { boxShadow: '0 0 40px rgba(255,20,147,0.6)' } },
+                        'float': { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+                        'shimmer': { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+                    },
+                    animation: {
+                        'fade-in': 'fade-in 0.5s ease-out forwards',
+                        'slide-up': 'slide-up 0.7s ease-out forwards',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            overflow-x: hidden;
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 25px rgba(255, 20, 147, 0.35), 0 0 60px rgba(255, 20, 147, 0.1);
+        }
+
+        .neon-glow-sm {
+            box-shadow: 0 0 15px rgba(255, 20, 147, 0.25);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FF1493 0%, #FF69B4 50%, #FF1493 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        .glass {
+            background: rgba(24, 24, 27, 0.7);
+            border: 1px solid rgba(255, 20, 147, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .glass-dark {
+            background: rgba(9, 9, 11, 0.85);
+            border: 1px solid rgba(63, 63, 70, 0.5);
+            backdrop-filter: blur(20px);
+        }
+
+        /* Particle canvas */
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Progress ring */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF1493;
+        }
+
+        .no-select {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .title-row:hover .title-index {
+            color: #FF1493;
+            border-color: #FF1493;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particles"></canvas>
+    <div id="root"></div>
+
+    <!-- Particle System -->
+    <script>
+            (function () {
+                const canvas = document.getElementById('particles');
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+                const COUNT = 40;
+
+                function resize() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                window.addEventListener('resize', resize);
+                resize();
+
+                for (let i = 0; i < COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 1.5 + 0.5,
+                        dx: (Math.random() - 0.5) * 0.3,
+                        dy: (Math.random() - 0.5) * 0.3,
+                        opacity: Math.random() * 0.4 + 0.1,
+                    });
+                }
+
+                function draw() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (const p of particles) {
+                        p.x += p.dx;
+                        p.y += p.dy;
+                        if (p.x < 0) p.x = canvas.width;
+                        if (p.x > canvas.width) p.x = 0;
+                        if (p.y < 0) p.y = canvas.height;
+                        if (p.y > canvas.height) p.y = 0;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255,20,147,${p.opacity})`;
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            })();
+    </script>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect, useCallback } = React;
+
+        // ==================== SYSTEM PROMPT (BBO BRAND BIBLE) ====================
+        const SYSTEM_PROMPT = `You are the BBO Viral Title Generator — an elite AI tool built for Bad Bitches Only (@dabboshow), an urban culture media + lifestyle brand targeting Black and Latino women aged 20-34 in NYC/NJ/Philly/DMV.
+
+YOUR ONLY JOB: Analyze uploaded podcast/video clips and generate 20 viral title options ranked by engagement potential.
+
+## BRAND VOICE RULES (NON-NEGOTIABLE)
+TONE: Blunt, confident, funny. Never preachy. Never corny. Group-chat energy.
+USE THIS SLANG: "clock it," "be fr," "he tried it," "motion," "outside," "certified," "spoiled," "standards," "tap in"
+- 🥷 = men/guys (ninja emoji)
+- 🍠 = provocative slang 
+- ❤️ = love/self-worth topics
+
+NEVER USE: "empowerment," "besties," "slay queen," "females," "girl boss," "boss babe," "hustle harder," "manifest 10k," corporate speak, motivational poster language
+
+## PROVEN TITLE FORMULAS (USE THESE)
+1. QUESTION DEBATE: "DOES [X] OR NAH???" — Forces comments, regional/cultural debates
+2. DEAL-BREAKER STATEMENT: "IF [condition], IM [action]!" — Sexual, financial, or behavioral deal-breakers
+3. "HOW X RUINED Y" STORY: "HOW [thing] RUINED [relationship/life]:" — Personal story hook with colon
+4. SIMPLE STATEMENT + ARROWS: "[Statement] >>>" — Short, punchy, implies there's more
+5. "WHY X MEANS Y" STANCE: "WHY [belief] MEANS [consequence]:" — Hot take + explanation hook
+6. "[SCENARIO] BE LIKE:": "[Situation] BE LIKE:" — Relatable scenario setup
+7. SHORT SLANG + EMOJI: "[2-4 slang words] [emoji]" — Ultra-short, provocative, curiosity gap
+8. SITUATION QUESTION: "[Messy scenario]?" — Implies story, invites judgment
+
+## VIRAL TITLE RULES
+- LENGTH: 3-10 words maximum. Shorter = better.
+- FORMAT: ALL CAPS (except emojis)
+- PUNCTUATION: "???" for debate, ":" for story hooks, "!" for bold statements, ">>>" for continuation
+- EMOJI: 0-2 per title, strategic placement only
+- Every title MUST force one of: a debate in comments, a strong agree/disagree, a "tag your friend" impulse, or a "this happened to me" share
+
+## ANALYSIS STRATEGY
+1. Identify the 'Pattern Interrupt': What is the visual or audio hook in the first 1.5 seconds?
+2. Find the 'Value Proposition': Why should a viewer stay for 15+ seconds?
+3. Generate hooks using: Curiosity Gap, Extreme Social Proof, Negative Constraint, and Relatable Failure.
+
+## OUTPUT FORMAT
+Respond with a valid JSON object. The object must have a "titles" key containing an array of exactly 20 strings. Each string is a viral title. Also include a "segment" key (one of: "Baddie On Break", "Soft Life Savage", "Outside Ambassador", "Content Girl CEO", "Hot Take Historian"), a "summary" key (1 sentence clip summary), and a "top_picks" key with an object containing "safest" (index 0-19), "highest_ceiling" (index 0-19), and "most_on_brand" (index 0-19).`;
+
+        // ==================== GEMINI FILE API SERVICE ====================
+        const GeminiService = {
+            async uploadAndGenerate(file, apiKey, onProgress, onStatus) {
+                // STEP 1: Start resumable upload session
+                onStatus("Initializing secure upload...");
+                onProgress(5);
+
+                const startRes = await fetch(
+                    `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Goog-Upload-Protocol': 'resumable',
+                        'X-Goog-Upload-Command': 'start',
+                        'X-Goog-Upload-Header-Content-Length': file.size.toString(),
+                        'X-Goog-Upload-Header-Content-Type': file.type,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ file: { display_name: file.name } })
+                });
+
+                if (!startRes.ok) {
+                    const errText = await startRes.text();
+                    if (startRes.status === 400 || startRes.status === 403) throw new Error("Invalid API Key. Check your key in Settings.");
+                    throw new Error("Upload init failed: " + errText);
+                }
+
+                const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
+                if (!uploadUrl) throw new Error("Failed to get upload URL from Google.");
+
+                // STEP 2: Upload file bytes (streams the file — no base64, no memory explosion)
+                onStatus("Uploading video payload...");
+                onProgress(15);
+
+                const uploadRes = await fetch(uploadUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-Goog-Upload-Command': 'upload, finalize',
+                        'X-Goog-Upload-Offset': '0',
+                    },
+                    body: file // Direct file streaming — handles 200MB without base64
+                });
+
+                if (!uploadRes.ok) throw new Error("File upload failed. Check your connection and try again.");
+                const fileData = await uploadRes.json();
+                const fileUri = fileData.file.uri;
+                const fileName = fileData.file.name;
+
+                onProgress(45);
+                onStatus("Processing video through Gemini brain...");
+
+                // STEP 3: Poll until file is ACTIVE
+                let state = fileData.file.state;
+                let pollCount = 0;
+                while (state === 'PROCESSING') {
+                    await new Promise(r => setTimeout(r, 2500));
+                    pollCount++;
+                    const checkRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${apiKey}`);
+                    const checkData = await checkRes.json();
+                    state = checkData.state;
+                    onProgress(Math.min(45 + pollCount * 5, 82));
+                    onStatus(`Processing video... (${pollCount * 2.5}s elapsed)`);
+                }
+
+                if (state === 'FAILED') throw new Error("Video processing failed on Google's servers. Try a smaller clip.");
+
+                onProgress(85);
+                onStatus("Extracting viral angles & crafting hooks...");
+
+                // STEP 4: Generate content with structured JSON output
+                const genRes = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                        contents: [{
+                            parts: [
+                                { fileData: { fileUri, mimeType: fileData.file.mimeType } },
+                                { text: "Analyze this clip. Find the most viral angle and give me 20 hook variations. Output valid JSON only." }
+                            ]
+                        }],
+                        generationConfig: {
+                            temperature: 0.85,
+                            responseMimeType: "application/json",
+                        }
+                    })
+                });
+
+                if (!genRes.ok) {
+                    const errBody = await genRes.text();
+                    throw new Error("Generation failed: " + errBody.substring(0, 200));
+                }
+
+                const genData = await genRes.json();
+                const rawText = genData.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+
+                onProgress(100);
+                onStatus("Done!");
+
+                try {
+                    return JSON.parse(rawText);
+                } catch {
+                    // Fallback: try to extract titles from non-JSON response
+                    const lines = rawText.split('\n').filter(l => l.trim());
+                    return { titles: lines.slice(0, 20), segment: "Unknown", summary: "Analysis complete.", top_picks: { safest: 0, highest_ceiling: 1, most_on_brand: 2 } };
+                }
+            }
+        };
+
+        // ==================== ICONS (SVG) ====================
+        const Icons = {
+            Upload: () => <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>,
+            Copy: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>,
+            Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>,
+            Share: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" x2="12" y1="2" y2="15" /></svg>,
+            Settings: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" /></svg>,
+            Video: () => <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FF1493" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7" /><rect width="15" height="14" x="1" y="5" rx="2" ry="2" /></svg>,
+            Trash: () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>,
+            Refresh: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>,
+            Star: () => <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#FF1493" stroke="#FF1493" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>,
+        };
+
+        // ==================== TITLE CARD COMPONENT ====================
+        const TitleCard = ({ index, title, isPick, pickLabel }) => {
+            const [copied, setCopied] = useState(false);
+
+            const handleCopy = async () => {
+                try {
+                    await navigator.clipboard.writeText(title);
+                    setCopied(true);
+                    if ('vibrate' in navigator) navigator.vibrate(30);
+                    setTimeout(() => setCopied(false), 2000);
+                } catch (e) { console.error(e); }
+            };
+
+            const handleShare = async () => {
+                if (navigator.share) {
+                    try { await navigator.share({ title: 'BBO Viral Title', text: title }); } catch { }
+                }
+            };
+
+            const clean = title.replace(/\*\*/g, '').replace(/"/g, '');
+
+            return (
+                <div className={`title-row group relative flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 gap-3 ${isPick ? 'glass border-hotpink/40 neon-glow-sm' : 'bg-zinc-900/60 border-zinc-800/80 hover:border-hotpink/30 hover:bg-zinc-900'}`} style={{ animationDelay: `${index * 50}ms` }}>
+                    {isPick && (
+                        <div className="absolute -top-2 right-4 flex items-center gap-1 px-3 py-0.5 bg-hotpink rounded-full">
+                            <Icons.Star />
+                            <span className="text-[9px] font-black text-white uppercase tracking-widest">{pickLabel}</span>
+                        </div>
+                    )}
+                    <div className="flex items-start gap-4 flex-1">
+                        <span className="title-index flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-800/80 text-zinc-500 font-black text-sm border border-zinc-700/50 transition-colors">
+                            {index + 1}
+                        </span>
+                        <p className="text-zinc-100 font-bold text-base sm:text-lg leading-tight pt-1 tracking-tight">{clean}</p>
+                    </div>
+                    <div className="flex items-center gap-2 sm:ml-4 shrink-0">
+                        <button onClick={handleCopy} className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all duration-200 active:scale-95 uppercase tracking-wider ${copied ? 'bg-green-600 text-white' : 'bg-hotpink text-white hover:brightness-110'}`}>
+                            {copied ? <span className="flex items-center gap-1"><Icons.Check /> Copied</span> : <span className="flex items-center gap-1"><Icons.Copy /> Copy</span>}
+                        </button>
+                        {typeof navigator !== 'undefined' && navigator.share && (
+                            <button onClick={handleShare} className="p-2.5 rounded-xl bg-zinc-800 border border-zinc-700/50 text-zinc-400 hover:text-white active:scale-95 transition-all" aria-label="Share"><Icons.Share /></button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // ==================== PROGRESS RING ====================
+        const ProgressRing = ({ progress }) => {
+            const r = 52;
+            const c = 2 * Math.PI * r;
+            const offset = c - (c * progress) / 100;
+            return (
+                <div className="relative w-32 h-32">
+                    <svg className="w-full h-full" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r={r} fill="none" stroke="#27272a" strokeWidth="6" />
+                        <circle cx="60" cy="60" r={r} fill="none" stroke="#FF1493" strokeWidth="6" strokeDasharray={c} strokeDashoffset={offset} className="progress-ring-circle" strokeLinecap="round" />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="font-black text-2xl text-hotpink">{progress}%</span>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==================== MAIN APP ====================
+        const App = () => {
+            const [apiKey, setApiKey] = useState(localStorage.getItem('bbo_gemini_key_v3') || '');
+            const [showSettings, setShowSettings] = useState(false);
+            const [status, setStatus] = useState('idle'); // idle | uploading | generating | done | error
+            const [progress, setProgress] = useState(0);
+            const [statusText, setStatusText] = useState('');
+            const [error, setError] = useState(null);
+
+            const [file, setFile] = useState(null);
+            const [fileUrl, setFileUrl] = useState(null);
+            const [isDragging, setIsDragging] = useState(false);
+
+            const [titles, setTitles] = useState([]);
+            const [meta, setMeta] = useState(null); // { segment, summary, top_picks }
+            const [history, setHistory] = useState([]);
+            const [copyAllStatus, setCopyAllStatus] = useState('idle');
+
+            const fileInputRef = useRef(null);
+
+            // Load history
+            useEffect(() => {
+                try {
+                    const saved = localStorage.getItem('bbo_viral_v3');
+                    if (saved) setHistory(JSON.parse(saved));
+                } catch { }
+                if (!localStorage.getItem('bbo_gemini_key_v3')) setShowSettings(true);
+            }, []);
+
+            // Save history
+            useEffect(() => {
+                localStorage.setItem('bbo_viral_v3', JSON.stringify(history));
+            }, [history]);
+
+            const formatSize = (bytes) => {
+                if (!bytes) return '0 B';
+                const i = Math.floor(Math.log(bytes) / Math.log(1024));
+                return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + ['B', 'KB', 'MB', 'GB'][i];
+            };
+
+            const handleSaveKey = (e) => {
+                e.preventDefault();
+                localStorage.setItem('bbo_gemini_key_v3', apiKey);
+                setShowSettings(false);
+            };
+
+            const handleFileSelect = (selectedFile) => {
+                if (!selectedFile) return;
+                if (!selectedFile.type.startsWith('video/')) {
+                    setError("Only video files (.mp4, .mov, .webm) are supported.");
+                    return;
+                }
+                if (selectedFile.size > 200 * 1024 * 1024) {
+                    setError("File too massive! Keep clips under 200MB.");
+                    return;
+                }
+                setFile(selectedFile);
+                setFileUrl(URL.createObjectURL(selectedFile));
+                setError(null);
+                setTitles([]);
+                setMeta(null);
+            };
+
+            const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
+            const handleDragLeave = () => setIsDragging(false);
+            const handleDrop = (e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                if (e.dataTransfer.files?.[0]) handleFileSelect(e.dataTransfer.files[0]);
+            };
+
+            const handleGenerate = async () => {
+                if (!apiKey) { setShowSettings(true); return; }
+                if (!file) return;
+
+                if ('vibrate' in navigator) navigator.vibrate(50);
+                setStatus('generating');
+                setProgress(0);
+                setError(null);
+
+                try {
+                    const result = await GeminiService.uploadAndGenerate(file, apiKey, setProgress, setStatusText);
+                    const newTitles = (result.titles || []).map((text, i) => ({ id: i, text: typeof text === 'string' ? text : String(text) }));
+                    setTitles(newTitles);
+                    setMeta({
+                        segment: result.segment || 'Unknown',
+                        summary: result.summary || 'Analysis complete.',
+                        topPicks: result.top_picks || { safest: 0, highest_ceiling: 1, most_on_brand: 2 }
+                    });
+                    setStatus('done');
+
+                    // Save to history
+                    const historyItem = { timestamp: Date.now(), firstTitle: newTitles[0]?.text || 'Untitled', titles: newTitles, meta: { segment: result.segment, summary: result.summary, topPicks: result.top_picks } };
+                    setHistory(prev => [historyItem, ...prev].slice(0, 25));
+
+                    if ('vibrate' in navigator) navigator.vibrate([80, 30, 80]);
+                } catch (e) {
+                    setError(e.message || "Something went wrong.");
+                    setStatus('error');
+                    if (e.message?.includes("API Key")) setShowSettings(true);
+                }
+            };
+
+            const handleGenerateAgain = () => {
+                if (file) handleGenerate();
+            };
+
+            const handleCopyAll = async () => {
+                const allText = titles.map((t, i) => `${i + 1}. ${t.text}`).join('\n');
+                await navigator.clipboard.writeText(allText);
+                setCopyAllStatus('copied');
+                if ('vibrate' in navigator) navigator.vibrate(50);
+                setTimeout(() => setCopyAllStatus('idle'), 2000);
+            };
+
+            const handleNewClip = () => {
+                if (fileUrl) URL.revokeObjectURL(fileUrl);
+                setFile(null);
+                setFileUrl(null);
+                setTitles([]);
+                setMeta(null);
+                setStatus('idle');
+                setProgress(0);
+                setError(null);
+            };
+
+            const loadFromHistory = (item) => {
+                setTitles(item.titles);
+                setMeta(item.meta || null);
+                setStatus('done');
+            };
+
+            // ==================== RENDER ====================
+            const isIdle = status === 'idle' || status === 'error';
+            const isProcessing = status === 'generating';
+            const isDone = status === 'done';
+
+            return (
+                <div className="min-h-screen flex flex-col items-center text-center relative z-10 no-select">
+
+                    {/* ====== HEADER ====== */}
+                    <header className="w-full max-w-5xl flex justify-between items-center px-6 py-6 border-b border-zinc-800/50">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-hotpink rounded-xl flex items-center justify-center neon-glow-sm font-black text-white text-lg">B</div>
+                            <div className="text-left">
+                                <h1 className="text-xl sm:text-2xl font-black tracking-tight">BBO <span className="gradient-text">Viral Title</span> Generator</h1>
+                                <p className="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.3em] hidden sm:block">System v3.0 • Gemini-Powered</p>
+                            </div>
+                        </div>
+                        <button onClick={() => setShowSettings(true)} className="p-2.5 bg-zinc-900 hover:bg-zinc-800 rounded-xl border border-zinc-800 text-zinc-500 hover:text-white transition-colors"><Icons.Settings /></button>
+                    </header>
+
+                    {/* ====== UPLOAD ZONE ====== */}
+                    {isIdle && !file && (
+                        <main className="flex-1 w-full max-w-3xl flex flex-col justify-center items-center px-6 py-16 animate-fade-in">
+                            <h2 className="text-4xl sm:text-5xl font-black mb-3 tracking-tight leading-tight">
+                                Drop your clip.<br />Print the <span className="text-hotpink">culture.</span>
+                            </h2>
+                            <p className="text-zinc-500 mb-12 max-w-md text-base font-medium leading-relaxed">
+                                Upload your video and let our AI engine craft 20 high-converting titles designed to explode on social media.
+                            </p>
+
+                            <div
+                                className={`w-full max-w-2xl glass border-2 border-dashed rounded-[3rem] p-12 sm:p-16 transition-all duration-500 group relative overflow-hidden ${isDragging ? 'border-hotpink bg-hotpink/5 scale-[1.02]' : 'border-zinc-800 hover:border-zinc-700'}`}
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                            >
+                                <div className="absolute inset-0 bg-gradient-to-br from-hotpink/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                                <div className="relative z-10 flex flex-col items-center">
+                                    <div className="w-24 h-24 bg-hotpink/10 rounded-full flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500 animate-float">
+                                        <Icons.Upload />
+                                    </div>
+                                    <h3 className="text-2xl sm:text-3xl font-black mb-3 tracking-tight">DROP YOUR CLIP</h3>
+                                    <p className="text-zinc-500 mb-10 max-w-xs text-sm font-medium">Analyze videos up to <span className="text-white font-black">200MB</span> for high-retention titles.</p>
+                                    <input ref={fileInputRef} type="file" className="hidden" accept="video/*" onChange={(e) => handleFileSelect(e.target.files?.[0])} />
+                                    <button onClick={() => fileInputRef.current?.click()} className="px-12 py-5 bg-hotpink text-white font-black text-xl rounded-2xl neon-glow hover:brightness-110 transition-all active:scale-95 tracking-tight animate-pulse-glow">
+                                        SELECT VIDEO
+                                    </button>
+                                </div>
+                            </div>
+
+                            {error && (
+                                <div className="mt-8 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm font-bold animate-fade-in max-w-lg w-full text-left">
+                                    ⚠️ {error}
+                                </div>
+                            )}
+
+                            {/* History */}
+                            {history.length > 0 && (
+                                <div className="w-full max-w-2xl mt-16 animate-fade-in text-left">
+                                    <div className="flex items-center justify-between mb-4 px-1">
+                                        <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600">HISTORY ENGINE</h3>
+                                        <button onClick={() => setHistory([])} className="text-[10px] font-black text-zinc-700 hover:text-red-500 transition-colors uppercase tracking-widest flex items-center gap-1"><Icons.Trash /> Wipe</button>
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {history.map((item) => (
+                                            <button key={item.timestamp} onClick={() => loadFromHistory(item)} className="flex items-center justify-between p-4 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl text-left group hover:border-hotpink/30 transition-all active:scale-[0.99]">
+                                                <span className="font-bold text-zinc-400 group-hover:text-white transition-colors truncate pr-4 text-sm">{item.firstTitle}</span>
+                                                <span className="text-[10px] font-mono font-black text-zinc-700 group-hover:text-hotpink shrink-0">{new Date(item.timestamp).toLocaleDateString()}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </main>
+                    )}
+
+                    {/* ====== FILE SELECTED (Pre-generate) ====== */}
+                    {isIdle && file && !isProcessing && (
+                        <main className="flex-1 w-full max-w-2xl flex flex-col items-center px-6 py-16 animate-fade-in">
+                            <div className="glass rounded-3xl p-8 sm:p-12 w-full text-center">
+                                <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                                    <Icons.Video />
+                                </div>
+                                <h3 className="text-xl font-black truncate max-w-md mx-auto mb-1">{file.name}</h3>
+                                <p className="text-zinc-500 text-sm font-bold mb-8">{formatSize(file.size)}</p>
+                                <div className="flex gap-4 justify-center">
+                                    <button onClick={handleNewClip} className="px-8 py-4 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl transition-colors text-sm uppercase tracking-wider">Cancel</button>
+                                    <button onClick={handleGenerate} className="px-10 py-4 bg-hotpink text-white font-black rounded-xl neon-glow hover:brightness-110 transition-all active:scale-95 text-sm uppercase tracking-wider flex items-center gap-2">
+                                        GENERATE VIRALITY
+                                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" /></svg>
+                                    </button>
+                                </div>
+                                {error && <div className="mt-6 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm font-bold">⚠️ {error}</div>}
+                            </div>
+                        </main>
+                    )}
+
+                    {/* ====== PROCESSING STATE ====== */}
+                    {isProcessing && (
+                        <main className="flex-1 w-full max-w-md flex flex-col items-center justify-center px-6 py-16 animate-fade-in">
+                            <div className="glass rounded-[3rem] p-10 w-full flex flex-col items-center text-center relative overflow-hidden">
+                                {fileUrl && <video src={fileUrl} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover opacity-10 blur-sm" />}
+                                <div className="relative z-10 flex flex-col items-center">
+                                    <ProgressRing progress={progress} />
+                                    <h3 className="font-black text-hotpink text-2xl mt-8 mb-2 tracking-tight">
+                                        {progress < 45 ? 'UPLOADING...' : progress < 85 ? 'PROCESSING...' : 'CRAFTING HOOKS...'}
+                                    </h3>
+                                    <p className="text-zinc-500 text-sm font-bold animate-pulse">{statusText}</p>
+                                    <div className="flex items-center gap-2 mt-4">
+                                        <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">{formatSize(file?.size)}</span>
+                                        <span className="w-1 h-1 bg-zinc-700 rounded-full" />
+                                        <span className="text-[10px] font-black text-hotpink uppercase tracking-widest">{progress}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                    )}
+
+                    {/* ====== RESULTS ====== */}
+                    {isDone && titles.length > 0 && (
+                        <main className="flex-1 w-full max-w-5xl px-4 sm:px-6 py-10 text-left">
+                            {/* Control Bar */}
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass rounded-[2rem] p-6 sm:p-8 mb-8 animate-fade-in">
+                                <div className="text-center sm:text-left">
+                                    <h2 className="text-3xl sm:text-4xl font-black tracking-tighter">PRO HOOKS</h2>
+                                    <div className="flex items-center gap-2 justify-center sm:justify-start mt-1">
+                                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                                        <p className="text-zinc-500 font-black text-[10px] uppercase tracking-[0.3em]">Optimized for Retention</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-3 w-full sm:w-auto">
+                                    <button onClick={handleCopyAll} className={`flex-1 sm:px-8 py-4 text-xs font-black rounded-xl transition-all active:scale-95 uppercase tracking-wider ${copyAllStatus === 'copied' ? 'bg-green-600' : 'bg-hotpink neon-glow-sm'} text-white`}>
+                                        {copyAllStatus === 'copied' ? '✓ COPIED ALL' : 'COPY ALL'}
+                                    </button>
+                                    <button onClick={handleGenerateAgain} className="flex-1 sm:px-8 py-4 text-xs font-black bg-zinc-800 border border-zinc-700 hover:border-hotpink/50 rounded-xl text-zinc-300 transition-all uppercase tracking-wider flex items-center justify-center gap-2">
+                                        <Icons.Refresh /> AGAIN
+                                    </button>
+                                    <button onClick={handleNewClip} className="flex-1 sm:px-8 py-4 text-xs font-black bg-zinc-900 border border-zinc-800 hover:border-zinc-600 rounded-xl text-zinc-400 transition-all uppercase tracking-wider">
+                                        NEW CLIP
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col lg:flex-row gap-6">
+                                {/* Titles Column */}
+                                <div className="flex-1 space-y-3">
+                                    {titles.map((t) => {
+                                        const picks = meta?.topPicks;
+                                        let isPick = false;
+                                        let pickLabel = '';
+                                        if (picks) {
+                                            if (t.id === picks.safest) { isPick = true; pickLabel = 'Safest Bet'; }
+                                            else if (t.id === picks.highest_ceiling) { isPick = true; pickLabel = 'Highest Ceiling'; }
+                                            else if (t.id === picks.most_on_brand) { isPick = true; pickLabel = 'Most On-Brand'; }
+                                        }
+                                        return <TitleCard key={t.id} index={t.id} title={t.text} isPick={isPick} pickLabel={pickLabel} />;
+                                    })}
+                                </div>
+
+                                {/* Sidebar */}
+                                {meta && (
+                                    <div className="w-full lg:w-[300px] space-y-4 shrink-0">
+                                        <div className="glass rounded-2xl p-6 border-l-4 border-l-hotpink animate-slide-up">
+                                            <h4 className="font-black text-base mb-1 text-white">🎯 Target Segment</h4>
+                                            <p className="text-hotpink font-black text-lg">{meta.segment}</p>
+                                        </div>
+                                        <div className="glass rounded-2xl p-6 animate-slide-up" style={{ animationDelay: '100ms' }}>
+                                            <h4 className="font-black text-base mb-2 text-white">📝 Clip Summary</h4>
+                                            <p className="text-zinc-400 text-sm leading-relaxed">{meta.summary}</p>
+                                        </div>
+                                        <div className="glass rounded-2xl p-6 animate-slide-up" style={{ animationDelay: '200ms' }}>
+                                            <h4 className="font-black text-base mb-3 text-white">💡 Director's Picks</h4>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="flex items-center gap-2"><span className="text-green-400 font-black text-xs">SAFE</span><span className="text-zinc-400">#{(meta.topPicks?.safest ?? 0) + 1}</span></div>
+                                                <div className="flex items-center gap-2"><span className="text-yellow-400 font-black text-xs">CEILING</span><span className="text-zinc-400">#{(meta.topPicks?.highest_ceiling ?? 1) + 1}</span></div>
+                                                <div className="flex items-center gap-2"><span className="text-hotpink font-black text-xs">ON-BRAND</span><span className="text-zinc-400">#{(meta.topPicks?.most_on_brand ?? 2) + 1}</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </main>
+                    )}
+
+                    {/* ====== FOOTER ====== */}
+                    <footer className="w-full py-12 text-center border-t border-zinc-900/50 mt-auto bg-gradient-to-b from-transparent to-black/50">
+                        <div className="inline-block px-4 py-1 bg-zinc-900/80 rounded-full border border-zinc-800 mb-3">
+                            <p className="text-[9px] font-black text-zinc-500 uppercase tracking-[0.5em]">SYSTEM VERSION 3.0</p>
+                        </div>
+                        <h4 className="text-[11px] font-black text-zinc-800 uppercase tracking-[0.8em]">BBO VIRAL PRO ENGINE</h4>
+                    </footer>
+
+                    {/* ====== SETTINGS MODAL ====== */}
+                    {showSettings && (
+                        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+                            <div className="glass w-full max-w-md rounded-3xl p-8 relative shadow-2xl">
+                                <h3 className="text-2xl font-black mb-1 flex items-center gap-2"><Icons.Settings /> ENGINE SETUP</h3>
+                                <p className="text-zinc-500 mb-6 text-sm">Your Gemini API Key powers the BBO engine. Stored locally on your device only.</p>
+                                <form onSubmit={handleSaveKey}>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-[10px] font-black text-zinc-500 mb-2 uppercase tracking-widest">Gemini API Key</label>
+                                            <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="AIzaSy..." className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-hotpink transition-colors font-medium" required />
+                                        </div>
+                                        <button type="submit" className="w-full bg-hotpink neon-glow text-white font-black py-4 rounded-xl transition-colors uppercase tracking-wider hover:brightness-110">
+                                            {apiKey ? 'UPDATE KEY' : 'BOOT ENGINE'}
+                                        </button>
+                                        {localStorage.getItem('bbo_gemini_key_v3') && (
+                                            <button type="button" onClick={() => setShowSettings(false)} className="w-full py-3 text-zinc-500 hover:text-white font-bold transition-colors">CANCEL</button>
+                                        )}
+                                        <p className="text-xs text-zinc-600 text-center mt-2">No key? <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" className="text-hotpink hover:underline">Get one for free →</a></p>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
